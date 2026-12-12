@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="TourApp.Domain/TourApp.Domain.csproj" Id="9b3e0e7c-c50e-4b0f-8dc9-3328bf4d0fdc" />
+  <Project Path="TourApp.Repository/TourApp.Repository.csproj" Id="f8e13203-b00f-4839-b438-78ad3f09a391" />
+  <Project Path="TourApp.Service/TourApp.Service.csproj" Id="2b2306d6-9518-47f9-a605-3f0536bf41b1" />
   <Project Path="TourApp.Tour/TourApp.Tour.csproj" />
 </Solution>
