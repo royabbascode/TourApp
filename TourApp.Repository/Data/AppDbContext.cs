@@ -14,5 +14,10 @@ namespace TourApp.Repository.Data
             optionsBuilder.UseSqlServer(
             @"Server=ROYAPC\MSSQLSERVER01;Database=TourAppDb;Trusted_Connection=True;TrustServerCertificate=True");
         }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        }
     }
 }
