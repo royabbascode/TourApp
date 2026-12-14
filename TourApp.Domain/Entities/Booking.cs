@@ -10,5 +10,9 @@ namespace TourApp.Domain.Entities
         public string CustomerName { get; set; } = string.Empty;
         public int SeatCount { get; set; }
         public BookingStatus Status { get; set; } = BookingStatus.Active;
+
+        public int UserId { get; set; }
+        public User User { get; set; } = null!;
+        public decimal PricePerSeat { get; set; }
     }
 }
