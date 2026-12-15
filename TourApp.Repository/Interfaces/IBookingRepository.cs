@@ -1,9 +1,13 @@
 ﻿using TourApp.Domain.Entities;
+using TourApp.Domain.Enums;
 
 namespace TourApp.Repository.Interfaces
 {
     public interface IBookingRepository : IBaseRepository<Booking>
     {
-
+        List<Booking> GetByTour(int tourId);
+        List<Booking> SearchByCustomerName(string customerName);
+        List<Booking> Filter(BookingStatus? status, DateTime? fromDate, DateTime? toDate, bool ascending);
+        int GetActiveSeatCount(int tourId, int? excludeBookingId = null);
     }
 }
