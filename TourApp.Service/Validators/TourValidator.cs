@@ -1,4 +1,6 @@
-﻿namespace TourApp.Service.Validators
+﻿using TourApp.Service.Helpers;
+
+namespace TourApp.Service.Validators
 {
     public static class TourValidator
     {
@@ -11,7 +13,7 @@
         {
             if (string.IsNullOrWhiteSpace(name))
                 return "Tur adı boş ola bilməz";
-            if (name.Trim().Length > MaxTextLength)
+            if (TextHelper.Normalize(name).Length > MaxTextLength)
                 return $"Tur adı {MaxTextLength} simvoldan çox ola bilməz";
             return null;
         }
@@ -20,7 +22,7 @@
         {
             if (string.IsNullOrWhiteSpace(destination))
                 return "Təyinat yeri boş ola bilməz";
-            if (destination.Trim().Length > MaxTextLength)
+            if (TextHelper.Normalize(destination).Length > MaxTextLength)
                 return $"Təyinat yeri {MaxTextLength} simvoldan çox ola bilməz";
             return null;
         }

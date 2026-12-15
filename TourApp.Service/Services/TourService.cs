@@ -1,6 +1,7 @@
 ﻿using TourApp.Domain.Entities;
 using TourApp.Repository.Interfaces;
 using TourApp.Service.Exceptions;
+using TourApp.Service.Helpers;
 using TourApp.Service.Interfaces;
 using TourApp.Service.Validators;
 
@@ -24,8 +25,8 @@ namespace TourApp.Service.Services
             if(error != null) 
                 throw new ValidationException(error);
 
-            name = name.Trim();
-            destination = destination.Trim();
+            name = TextHelper.Normalize(name);
+            destination = TextHelper.Normalize(destination);
             startDate = startDate.Date;
 
             if (_unitOfWork.Tours.ExistsDuplicate(name, destination, startDate, price, capacity))
