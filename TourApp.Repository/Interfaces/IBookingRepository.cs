@@ -9,5 +9,7 @@ namespace TourApp.Repository.Interfaces
         List<Booking> SearchByCustomerName(string customerName);
         List<Booking> Filter(BookingStatus? status, DateTime? fromDate, DateTime? toDate, bool ascending);
         int GetActiveSeatCount(int tourId, int? excludeBookingId = null);
+        List<Booking> GetTrackedByTour(int tourId);
+        int GetActiveBookingCount(int tourId);
     }
 }

@@ -8,5 +8,7 @@ namespace TourApp.Service.Interfaces
         List<Tour> GetAll();
         Tour GetById(int id);
         bool Update(int id, string name, string destination, DateTime startDate, decimal price, int capacity);
+        int GetActiveBookingCount(int tourId);
+        int Delete(int id);
     }
 }

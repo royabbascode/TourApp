@@ -99,5 +99,25 @@ namespace TourApp.Service.Services
 
             return true;
         }
+
+        public int GetActiveBookingCount(int tourId)
+        {
+            GetById(tourId);
+            return _unitOfWork.Bookings.GetActiveBookingCount(tourId);
+        }
+
+        public int Delete(int id)
+        {
+            var tour = GetById(id);
+            var bookings = _unitOfWork.Bookings.GetTrackedByTour(id);
+
+            foreach (var booking in bookings)
+                _unitOfWork.Bookings.Delete(booking);
+
+            _unitOfWork.Tours.Delete(tour);
+            _unitOfWork.SaveChanges();
+
+            return bookings.Count;
+        }
     }
 }
