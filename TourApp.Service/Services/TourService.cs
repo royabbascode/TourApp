@@ -73,8 +73,8 @@ namespace TourApp.Service.Services
             if (error != null)
                 throw new ValidationException(error);
 
-            name = name.Trim();
-            destination = destination.Trim();
+            name = TextHelper.Normalize(name);
+            destination = TextHelper.Normalize(destination);
             startDate = startDate.Date;
 
             if (tour.Name == name && tour.Destination == destination && tour.StartDate == startDate
