@@ -22,6 +22,17 @@ namespace TourApp.Repository.Repositories
 
         public void Dispose() => _context.Dispose();
 
-        public int SaveChanges() => _context.SaveChanges();
+        public int SaveChanges()
+        {
+            try
+            {
+                return _context.SaveChanges();
+            }
+            catch
+            {
+                _context.ChangeTracker.Clear();
+                throw;
+            }
+        }
     }
 }
