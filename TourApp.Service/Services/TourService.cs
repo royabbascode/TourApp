@@ -1,0 +1,49 @@
+﻿using TourApp.Domain.Entities;
+using TourApp.Repository.Interfaces;
+using TourApp.Service.Exceptions;
+using TourApp.Service.Interfaces;
+using TourApp.Service.Validators;
+
+namespace TourApp.Service.Services
+{
+    public class TourService : ITourService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        public TourService(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+        public Tour Create(string name, string destination, DateTime startDate, decimal price, int capacity)
+        {
+            var error = TourValidator.ValidateName(name) ?? 
+                        TourValidator.ValidateDestination(destination) ??
+                        TourValidator.ValidateStartDate(startDate) ??
+                        TourValidator.ValidatePrice(price) ??
+                        TourValidator.ValidateCapacity(capacity);
+
+            if(error != null) 
+                throw new ValidationException(error);
+
+            name = name.Trim();
+            destination = destination.Trim();
+            startDate = startDate.Date;
+
+            if (_unitOfWork.Tours.ExistsDuplicate(name, destination, startDate, price, capacity))
+                throw new BusinessRuleException("Eyni məlumatlarla tur artıq mövcuddur");
+
+            var tour = new Tour
+            {
+                Name = name,
+                Destination = destination,
+                StartDate = startDate,
+                Price = price,
+                Capacity = capacity
+            };
+
+            _unitOfWork.Tours.Create(tour);
+            _unitOfWork.SaveChanges();
+
+            return tour;
+        }
+    }
+}
