@@ -5,5 +5,8 @@ namespace TourApp.Service.Interfaces
     public interface ITourService
     {
         Tour Create(string name, string destination, DateTime startDate, decimal price, int capacity);
+        List<Tour> GetAll();
+        Tour GetById(int id);
+        bool Update(int id, string name, string destination, DateTime startDate, decimal price, int capacity);
     }
 }

@@ -45,5 +45,59 @@ namespace TourApp.Service.Services
 
             return tour;
         }
+
+        public List<Tour> GetAll() => _unitOfWork.Tours.GetAll();
+
+        public Tour GetById(int id)
+        {
+            var tour = _unitOfWork.Tours.GetById(id);
+            if (tour == null)
+                throw new NotFoundException($"Id={id} olan tur tapılmadı");
+            return tour;
+        }
+
+        public bool Update(int id, string name, string destination, DateTime startDate, decimal price, int capacity)
+        {
+            var tour = GetById(id);
+
+            if (tour.StartDate.Date < DateTime.Today)
+                throw new BusinessRuleException("Başlama tarixi keçmiş turu yeniləmək olmaz");
+
+            var error = TourValidator.ValidateName(name) ?? 
+                        TourValidator.ValidateDestination(destination) ??
+                        TourValidator.ValidateStartDate(startDate) ??
+                        TourValidator.ValidatePrice(price) ??
+                        TourValidator.ValidateCapacity(capacity);
+
+            if (error != null)
+                throw new ValidationException(error);
+
+            name = name.Trim();
+            destination = destination.Trim();
+            startDate = startDate.Date;
+
+            if (tour.Name == name && tour.Destination == destination && tour.StartDate == startDate
+                && tour.Price == price && tour.Capacity == capacity)
+                return false;
+
+            int activeSeats = _unitOfWork.Bookings.GetActiveSeatCount(id);
+            if (capacity < activeSeats)
+                throw new BusinessRuleException(
+                    $"Tutum {activeSeats}-dən az ola bilməz, çünki {activeSeats} yer artıq rezerv olunub");
+
+            if (_unitOfWork.Tours.ExistsDuplicate(name, destination, startDate, price, capacity, id))
+                throw new BusinessRuleException("Eyni məlumatlarla tur artıq mövcuddur");
+
+            tour.Name = name;
+            tour.Destination = destination;
+            tour.StartDate = startDate;
+            tour.Price = price;
+            tour.Capacity = capacity;
+
+            _unitOfWork.Tours.Update(tour);
+            _unitOfWork.SaveChanges();
+
+            return true;
+        }
     }
 }
