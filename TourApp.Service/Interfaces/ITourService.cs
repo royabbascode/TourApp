@@ -10,5 +10,6 @@ namespace TourApp.Service.Interfaces
         bool Update(int id, string name, string destination, DateTime startDate, decimal price, int capacity);
         int GetActiveBookingCount(int tourId);
         int Delete(int id);
+        List<Tour> Search(string? keyword);
     }
 }

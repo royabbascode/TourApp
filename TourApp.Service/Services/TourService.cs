@@ -120,5 +120,15 @@ namespace TourApp.Service.Services
 
             return bookings.Count;
         }
+
+        public List<Tour> Search(string? keyword)
+        {
+            keyword = TextHelper.Normalize(keyword);
+
+            if (keyword.Length == 0)
+                return GetAll();
+
+            return _unitOfWork.Tours.Search(keyword);
+        }
     }
 }
