@@ -44,5 +44,13 @@ namespace TourApp.Repository.Repositories
 
         public List<Tour> Search(string keyword) => _dbSet.AsNoTracking()
             .Where(t => t.Name.Contains(keyword) || t.Destination.Contains(keyword)).ToList();
+
+        public bool ExistsDuplicate(string name, string destination, DateTime startDate,
+                            decimal price, int capacity, int? excludeId = null) => _dbSet.Any(t => t.Name == name
+                 && t.Destination == destination
+                 && t.StartDate == startDate
+                 && t.Price == price
+                 && t.Capacity == capacity
+                 && (excludeId == null || t.Id != excludeId));
     }
 }

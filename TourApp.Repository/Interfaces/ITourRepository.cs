@@ -9,5 +9,7 @@ namespace TourApp.Repository.Interfaces
         List<Tour> Filter(string? destination, decimal? minPrice, decimal? maxPrice,
             DateTime? fromDate, DateTime? toDate, bool ascending);
         List<TourSeatSummary> GetMostBooked(int topCount);
+        bool ExistsDuplicate(string name, string destination, DateTime startDate,
+                     decimal price, int capacity, int? excludeId = null);
     }
 }
