@@ -75,5 +75,13 @@ namespace TourApp.Service.Validators
                 return "Başlanğıc tarixi son tarixdən böyük ola bilməz";
             return null;
         }
+
+        public static string? ValidateTopCount(int topCount)
+        {
+            if (topCount <= 0)
+                return "Say 0-dan böyük olmalıdır";
+
+            return null;
+        }
     }
 }

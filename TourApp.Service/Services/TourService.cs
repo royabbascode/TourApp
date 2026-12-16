@@ -1,4 +1,5 @@
 ﻿using TourApp.Domain.Entities;
+using TourApp.Domain.Models;
 using TourApp.Repository.Interfaces;
 using TourApp.Service.Exceptions;
 using TourApp.Service.Helpers;
@@ -151,6 +152,16 @@ namespace TourApp.Service.Services
             int activeSeats = _unitOfWork.Bookings.GetActiveSeatCount(tourId);
 
             return tour.Capacity - activeSeats;
+        }
+
+        public List<TourSeatSummary> GetMostBooked(int topCount)
+        {
+            var error = TourValidator.ValidateTopCount(topCount);
+
+            if (error != null)
+                throw new ValidationException(error);
+
+            return _unitOfWork.Tours.GetMostBooked(topCount);
         }
     }
 }

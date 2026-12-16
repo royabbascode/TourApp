@@ -1,4 +1,5 @@
 ﻿using TourApp.Domain.Entities;
+using TourApp.Domain.Models;
 
 namespace TourApp.Service.Interfaces
 {
@@ -13,5 +14,6 @@ namespace TourApp.Service.Interfaces
         List<Tour> Search(string? keyword);
         List<Tour> Filter(string? destination, decimal? minPrice, decimal? maxPrice, DateTime? fromDate, DateTime? toDate, bool ascending);
         int GetAvailableSeats(int tourId);
+        List<TourSeatSummary> GetMostBooked(int topCount);
     }
 }
