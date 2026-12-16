@@ -1,0 +1,70 @@
+﻿using TourApp.Domain.Entities;
+using TourApp.Domain.Enums;
+using TourApp.Repository.Interfaces;
+using TourApp.Service.Exceptions;
+using TourApp.Service.Helpers;
+using TourApp.Service.Interfaces;
+using TourApp.Service.Validators;
+
+namespace TourApp.Service.Services
+{
+    public class BookingService : IBookingService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public BookingService(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+        public Booking Create(int tourId, int userId, string customerName, int seatCount)
+        {
+            var user = _unitOfWork.Users.GetById(userId);
+            if (user == null)
+                throw new NotFoundException("İstifadəçi tapılmadı");
+
+            var tour = _unitOfWork.Tours.GetById(tourId);
+            if (tour == null)
+                throw new NotFoundException($"Id={tourId} olan tur tapılmadı");
+
+            var dateError = BookingValidator.ValidateTourDate(tour.StartDate);
+            if (dateError != null)
+                throw new BusinessRuleException(dateError);
+
+            var error = BookingValidator.ValidateCustomerName(customerName)
+                     ?? BookingValidator.ValidateSeatCount(seatCount);
+            if (error != null)
+                throw new ValidationException(error);
+
+            customerName = TextHelper.Normalize(customerName);
+
+            if (_unitOfWork.Bookings.ExistsActive(userId, tourId, customerName))
+                throw new BusinessRuleException(
+                    "Bu ad ilə bu tura artıq rezervasiyanız var. " +
+                    "Yer sayını artırmaq üçün mövcud rezervasiyanı yeniləyin");
+
+            int availableSeats = tour.Capacity - _unitOfWork.Bookings.GetActiveSeatCount(tourId);
+
+            if (availableSeats <= 0)
+                throw new BusinessRuleException("Bu turda boş yer qalmayıb");
+
+            if (seatCount > availableSeats)
+                throw new BusinessRuleException(
+                    $"Kifayət qədər boş yer yoxdur. İstənilən: {seatCount}, boş yer: {availableSeats}");
+
+            var booking = new Booking
+            {
+                TourId = tourId,
+                UserId = userId,
+                CustomerName = customerName,
+                SeatCount = seatCount,
+                Status = BookingStatus.Active,
+                PricePerSeat = tour.Price
+            };
+
+            _unitOfWork.Bookings.Create(booking);
+            _unitOfWork.SaveChanges();
+
+            return booking;
+        }
+    }
+}
