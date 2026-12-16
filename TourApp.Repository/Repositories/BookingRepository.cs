@@ -43,5 +43,9 @@ namespace TourApp.Repository.Repositories
 
         public List<Booking> SearchByCustomerName(string customerName) => _dbSet.AsNoTracking()
             .Include(b => b.Tour).Where(b => b.CustomerName.Contains(customerName)).ToList();
+
+        public List<Booking> GetTrackedByTour(int tourId) => _dbSet.Where(b => b.TourId == tourId).ToList();
+
+        public int GetActiveBookingCount(int tourId) => _dbSet.Count(b => b.TourId == tourId && b.Status == BookingStatus.Active);
     }
 }
