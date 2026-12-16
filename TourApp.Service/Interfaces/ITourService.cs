@@ -15,5 +15,6 @@ namespace TourApp.Service.Interfaces
         List<Tour> Filter(string? destination, decimal? minPrice, decimal? maxPrice, DateTime? fromDate, DateTime? toDate, bool ascending);
         int GetAvailableSeats(int tourId);
         List<TourSeatSummary> GetMostBooked(int topCount);
+        List<BookableTour> GetBookable();
     }
 }

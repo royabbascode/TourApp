@@ -11,5 +11,6 @@ namespace TourApp.Repository.Interfaces
         int GetActiveSeatCount(int tourId, int? excludeBookingId = null);
         List<Booking> GetTrackedByTour(int tourId);
         int GetActiveBookingCount(int tourId);
+        bool ExistsActive(int userId, int tourId, string customerName, int? excludeBookingId = null);
     }
 }

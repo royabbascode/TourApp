@@ -163,5 +163,7 @@ namespace TourApp.Service.Services
 
             return _unitOfWork.Tours.GetMostBooked(topCount);
         }
+
+        public List<BookableTour> GetBookable() => _unitOfWork.Tours.GetBookable(DateTime.Today);
     }
 }
