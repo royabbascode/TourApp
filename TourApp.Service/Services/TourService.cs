@@ -144,5 +144,13 @@ namespace TourApp.Service.Services
             return _unitOfWork.Tours.Filter(destination.Length == 0 ? null : destination,
                 minPrice, maxPrice, fromDate?.Date, toDate?.Date, ascending);
         }
+
+        public int GetAvailableSeats(int tourId)
+        {
+            var tour = GetById(tourId);
+            int activeSeats = _unitOfWork.Bookings.GetActiveSeatCount(tourId);
+
+            return tour.Capacity - activeSeats;
+        }
     }
 }
