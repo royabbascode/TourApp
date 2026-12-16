@@ -11,5 +11,6 @@ namespace TourApp.Service.Interfaces
         int GetActiveBookingCount(int tourId);
         int Delete(int id);
         List<Tour> Search(string? keyword);
+        List<Tour> Filter(string? destination, decimal? minPrice, decimal? maxPrice, DateTime? fromDate, DateTime? toDate, bool ascending);
     }
 }

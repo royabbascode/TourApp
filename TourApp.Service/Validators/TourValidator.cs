@@ -56,5 +56,24 @@ namespace TourApp.Service.Validators
                 return $"Tutum {MaxCapacity}-dən çox ola bilməz";
             return null;
         }
+
+        public static string? ValidatePriceRange(decimal? minPrice, decimal? maxPrice)
+        {
+            if (minPrice < 0)
+                return "Minimum qiymət mənfi ola bilməz";
+            if (maxPrice < 0)
+                return "Maksimum qiymət mənfi ola bilməz";
+            if (minPrice.HasValue && maxPrice.HasValue && minPrice > maxPrice)
+                return "Minimum qiymət maksimumdan böyük ola bilməz";
+            
+            return null;
+        }
+
+        public static string? ValidateDateRange(DateTime? fromDate, DateTime? toDate)
+        {
+            if (fromDate.HasValue && toDate.HasValue && fromDate.Value.Date > toDate.Value.Date)
+                return "Başlanğıc tarixi son tarixdən böyük ola bilməz";
+            return null;
+        }
     }
 }

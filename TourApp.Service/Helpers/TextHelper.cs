@@ -1,6 +1,6 @@
 ﻿namespace TourApp.Service.Helpers
 {
-    public class TextHelper
+    public static class TextHelper
     {
         public static string Normalize(string? text)
         {

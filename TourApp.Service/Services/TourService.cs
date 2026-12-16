@@ -130,5 +130,19 @@ namespace TourApp.Service.Services
 
             return _unitOfWork.Tours.Search(keyword);
         }
+
+        public List<Tour> Filter(string? destination, decimal? minPrice, decimal? maxPrice, DateTime? fromDate, DateTime? toDate, bool ascending)
+        {
+            var error = TourValidator.ValidatePriceRange(minPrice, maxPrice) ??
+                        TourValidator.ValidateDateRange(fromDate, toDate);
+
+            if (error != null)
+                throw new ValidationException(error);
+
+            destination = TextHelper.Normalize(destination);
+
+            return _unitOfWork.Tours.Filter(destination.Length == 0 ? null : destination,
+                minPrice, maxPrice, fromDate?.Date, toDate?.Date, ascending);
+        }
     }
 }
