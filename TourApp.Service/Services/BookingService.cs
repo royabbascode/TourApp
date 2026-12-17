@@ -108,5 +108,21 @@ namespace TourApp.Service.Services
             _unitOfWork.Bookings.Delete(booking);
             _unitOfWork.SaveChanges();
         }
+
+        public List<Booking> GetBookingsByTour(int tourId)
+        {
+            var tour = _unitOfWork.Tours.GetById(tourId);
+            if (tour == null)
+                throw new NotFoundException($"Id={tourId} olan tur tapılmadı");
+
+            return _unitOfWork.Bookings.GetByTour(tourId);
+        }
+
+        public List<Booking> SearchBookings(string? customerName)
+        {
+            customerName = TextHelper.Normalize(customerName);
+
+            return _unitOfWork.Bookings.SearchByCustomerName(customerName);
+        }
     }
 }

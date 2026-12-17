@@ -9,5 +9,7 @@ namespace TourApp.Service.Interfaces
         Booking GetById(int id);
         bool CancelBooking(int bookingId, int currentUserId);
         void Delete(int bookingId, int currentUserId);
+        List<Booking> GetBookingsByTour(int tourId);
+        List<Booking> SearchBookings(string? customerName);
     }
 }
