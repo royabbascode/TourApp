@@ -76,5 +76,26 @@ namespace TourApp.Service.Services
                 throw new NotFoundException($"Id={id} olan rezervasiya tapılmadı");
             return booking;
         }
+
+        public bool CancelBooking(int bookingId, int currentUserId)
+        {
+            var booking = GetById(bookingId);
+
+            if (booking.UserId != currentUserId)
+                throw new BusinessRuleException("Bu rezervasiya sizə aid deyil");
+
+            if (booking.Status == BookingStatus.Cancelled)
+                return false;
+
+            var dateError = BookingValidator.ValidateTourDate(booking.Tour.StartDate);
+            if (dateError != null)
+                throw new BusinessRuleException("Tur artıq keçib, rezervasiyanı ləğv etmək olmaz");
+
+            booking.Status = BookingStatus.Cancelled;
+            _unitOfWork.Bookings.Update(booking);
+            _unitOfWork.SaveChanges();
+
+            return true;
+        }
     }
 }
