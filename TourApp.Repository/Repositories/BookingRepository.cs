@@ -13,8 +13,8 @@ namespace TourApp.Repository.Repositories
         {
             var query = _dbSet.AsNoTracking().Include(b => b.Tour).AsQueryable();
 
-            var effectiveStatus = status ?? BookingStatus.Active;
-            query = query.Where(b => b.Status == effectiveStatus);
+            if (status.HasValue)
+                query = query.Where(b => b.Status == status.Value);
 
             if (fromDate.HasValue)
             {
@@ -42,8 +42,7 @@ namespace TourApp.Repository.Repositories
             .Include(b => b.Tour).Where(b => b.TourId == tourId).ToList();
 
         public List<Booking> SearchByCustomerName(string customerName) => _dbSet.AsNoTracking()
-              .Include(b => b.Tour).Where(b => b.Status == BookingStatus.Active
-                       && b.CustomerName.Contains(customerName)).ToList();
+            .Include(b => b.Tour).Where(b => b.CustomerName.Contains(customerName)).ToList();
 
         public List<Booking> GetTrackedByTour(int tourId) => _dbSet.Where(b => b.TourId == tourId).ToList();
 
