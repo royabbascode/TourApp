@@ -1,4 +1,6 @@
-﻿namespace TourApp.Service.Validators
+﻿using TourApp.Domain.Enums;
+
+namespace TourApp.Service.Validators
 {
     public static class BookingValidator
     {
@@ -22,5 +24,15 @@
                 return "Tur artıq keçib, rezervasiya etmək olmaz";
             return null;
         }
+
+        public static string? ValidateStatus(BookingStatus? status)
+        {
+            if (status.HasValue && !Enum.IsDefined(status.Value))
+                return "Yanlış status seçilib";
+            return null;
+        }
+
+        public static string? ValidateDateRange(DateTime? fromDate, DateTime? toDate) =>
+            TourValidator.ValidateDateRange(fromDate, toDate);
     }
 }

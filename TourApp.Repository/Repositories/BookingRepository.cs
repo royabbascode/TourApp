@@ -28,7 +28,8 @@ namespace TourApp.Repository.Repositories
                 query = query.Where(b => b.CreatedAt < toExclusive);
             }
 
-            query = ascending ? query.OrderBy(b => b.SeatCount) : query.OrderByDescending(b => b.SeatCount);
+            query = ascending ? query.OrderBy(b => b.SeatCount).ThenBy(b => b.Id) 
+                : query.OrderByDescending(b => b.SeatCount).ThenBy(b => b.Id);
 
             return query.ToList();
         }

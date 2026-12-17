@@ -1,4 +1,5 @@
 ﻿using TourApp.Domain.Entities;
+using TourApp.Domain.Enums;
 
 namespace TourApp.Service.Interfaces
 {
@@ -11,5 +12,6 @@ namespace TourApp.Service.Interfaces
         void Delete(int bookingId, int currentUserId);
         List<Booking> GetBookingsByTour(int tourId);
         List<Booking> SearchBookings(string? customerName);
+        List<Booking> FilterBookings(BookingStatus? status, DateTime? fromDate, DateTime? toDate, bool ascending);
     }
 }

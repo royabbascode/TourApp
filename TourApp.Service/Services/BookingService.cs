@@ -124,5 +124,16 @@ namespace TourApp.Service.Services
 
             return _unitOfWork.Bookings.SearchByCustomerName(customerName);
         }
+
+        public List<Booking> FilterBookings(BookingStatus? status, DateTime? fromDate, DateTime? toDate, bool ascending)
+        {
+            var error = BookingValidator.ValidateStatus(status)
+                     ?? BookingValidator.ValidateDateRange(fromDate, toDate);
+
+            if (error != null)
+                throw new ValidationException(error);
+
+            return _unitOfWork.Bookings.Filter(status, fromDate?.Date, toDate?.Date, ascending);
+        }
     }
 }
