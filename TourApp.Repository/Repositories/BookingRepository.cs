@@ -13,10 +13,10 @@ namespace TourApp.Repository.Repositories
         {
             var query = _dbSet.AsNoTracking().Include(b => b.Tour).AsQueryable();
 
-            if(status.HasValue)
-                query = query.Where(b => b.Status == status.Value);
+            var effectiveStatus = status ?? BookingStatus.Active;
+            query = query.Where(b => b.Status == effectiveStatus);
 
-            if(fromDate.HasValue)
+            if (fromDate.HasValue)
             {
                 var from = fromDate.Value.Date;
                 query = query.Where(b => b.CreatedAt >= from);
@@ -42,7 +42,8 @@ namespace TourApp.Repository.Repositories
             .Include(b => b.Tour).Where(b => b.TourId == tourId).ToList();
 
         public List<Booking> SearchByCustomerName(string customerName) => _dbSet.AsNoTracking()
-            .Include(b => b.Tour).Where(b => b.CustomerName.Contains(customerName)).ToList();
+              .Include(b => b.Tour).Where(b => b.Status == BookingStatus.Active
+                       && b.CustomerName.Contains(customerName)).ToList();
 
         public List<Booking> GetTrackedByTour(int tourId) => _dbSet.Where(b => b.TourId == tourId).ToList();
 
@@ -54,5 +55,9 @@ namespace TourApp.Repository.Repositories
                          && b.CustomerName == customerName
                          && b.Status == BookingStatus.Active
                          && (excludeBookingId == null || b.Id != excludeBookingId));
+
+        public override List<Booking> GetAll() => _dbSet.AsNoTracking().Include(b => b.Tour).ToList();
+
+        public override Booking? GetById(int id) => _dbSet.Include(b => b.Tour).FirstOrDefault(b => b.Id == id);
     }
 }

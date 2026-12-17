@@ -23,9 +23,9 @@ namespace TourApp.Repository.Repositories
             _dbSet.Update(entity);
         }
 
-        public List<T> GetAll() => _dbSet.AsNoTracking().ToList();
+        public virtual List<T> GetAll() => _dbSet.AsNoTracking().ToList();
 
-        public T? GetById(int id) => _dbSet.FirstOrDefault(e => e.Id == id);
+        public virtual T? GetById(int id) => _dbSet.FirstOrDefault(e => e.Id == id);
 
         public void Update(T entity) => _dbSet.Update(entity);
     }

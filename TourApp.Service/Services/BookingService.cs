@@ -66,5 +66,15 @@ namespace TourApp.Service.Services
 
             return booking;
         }
+
+        public List<Booking> GetAll() => _unitOfWork.Bookings.GetAll();
+
+        public Booking GetById(int id)
+        {
+            var booking = _unitOfWork.Bookings.GetById(id);
+            if (booking == null)
+                throw new NotFoundException($"Id={id} olan rezervasiya tapılmadı");
+            return booking;
+        }
     }
 }
