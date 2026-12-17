@@ -97,5 +97,16 @@ namespace TourApp.Service.Services
 
             return true;
         }
+
+        public void Delete(int bookingId, int currentUserId)
+        {
+            var booking = GetById(bookingId);
+
+            if (booking.UserId != currentUserId)
+                throw new BusinessRuleException("Bu rezervasiya sizə aid deyil");
+
+            _unitOfWork.Bookings.Delete(booking);
+            _unitOfWork.SaveChanges();
+        }
     }
 }
