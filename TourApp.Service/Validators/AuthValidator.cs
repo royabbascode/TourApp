@@ -2,7 +2,7 @@
 
 namespace TourApp.Service.Validators
 {
-    public class AuthValidator
+    public static class AuthValidator
     {
         public const int MinPasswordLength = 8;
         public const int MaxPasswordLength = 64;
