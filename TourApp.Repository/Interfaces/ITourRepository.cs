@@ -11,5 +11,6 @@ namespace TourApp.Repository.Interfaces
         List<TourSeatSummary> GetMostBooked(int topCount);
         bool ExistsDuplicate(string name, string destination, DateTime startDate,
                      decimal price, int capacity, int? excludeId = null);
+        List<BookableTour> GetBookable(DateTime today);
     }
 }

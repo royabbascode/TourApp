@@ -53,5 +53,13 @@ namespace TourApp.Repository.Repositories
                  && t.Price == price
                  && t.Capacity == capacity
                  && (excludeId == null || t.Id != excludeId));
-    }
+
+        public List<BookableTour> GetBookable(DateTime today) => _dbSet.AsNoTracking()
+            .Where(t => t.StartDate >= today && t.Capacity > t.Bookings.Where(b => b.Status == BookingStatus.Active)
+            .Sum(b => b.SeatCount)).OrderBy(t => t.StartDate)
+            .Select(t => new BookableTour(
+                t.Id, t.Name, t.Destination, t.StartDate, t.Price,
+                t.Capacity - t.Bookings.Where(b => b.Status == BookingStatus.Active)
+                                       .Sum(b => b.SeatCount))).ToList();
+    } 
 }
