@@ -41,9 +41,6 @@ namespace TourApp.Repository.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<decimal>("PricePerSeat")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int>("SeatCount")
                         .HasColumnType("int");
 
@@ -66,9 +63,36 @@ namespace TourApp.Repository.Migrations
 
                     b.ToTable("Bookings", t =>
                         {
-                            t.HasCheckConstraint("CK_Bookings_PricePerSeat", "[PricePerSeat] > 0 AND [PricePerSeat] <= 100000");
-
                             t.HasCheckConstraint("CK_Bookings_SeatCount", "[SeatCount] > 0 AND [SeatCount] <= 1000");
+                        });
+                });
+
+            modelBuilder.Entity("TourApp.Domain.Entities.BookingSeatLine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PricePerSeat")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("SeatCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.ToTable("BookingSeatLines", t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingSeatLines_PricePerSeat", "[PricePerSeat] > 0 AND [PricePerSeat] <= 100000");
+
+                            t.HasCheckConstraint("CK_BookingSeatLines_SeatCount", "[SeatCount] > 0 AND [SeatCount] <= 1000");
                         });
                 });
 
@@ -169,6 +193,22 @@ namespace TourApp.Repository.Migrations
                     b.Navigation("Tour");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TourApp.Domain.Entities.BookingSeatLine", b =>
+                {
+                    b.HasOne("TourApp.Domain.Entities.Booking", "Booking")
+                        .WithMany("SeatLines")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("TourApp.Domain.Entities.Booking", b =>
+                {
+                    b.Navigation("SeatLines");
                 });
 
             modelBuilder.Entity("TourApp.Domain.Entities.Tour", b =>
