@@ -150,5 +150,86 @@ namespace TourApp.Service.Services
 
             return _unitOfWork.Bookings.GetByUser(userId, status);
         }
+
+        public bool Update(int bookingId, int currentUserId, string customerName, int seatCount)
+        {
+            var booking = GetById(bookingId);
+
+            if (booking.UserId != currentUserId)
+                throw new BusinessRuleException("Bu rezervasiya sizə aid deyil");
+
+            if (booking.Status == BookingStatus.Cancelled)
+                throw new BusinessRuleException("Ləğv edilmiş rezervasiyanı yeniləmək olmaz");
+
+            if (BookingValidator.ValidateTourDate(booking.Tour.StartDate) != null)
+                throw new BusinessRuleException("Tur artıq keçib, rezervasiyanı yeniləmək olmaz");
+
+            var error = BookingValidator.ValidateCustomerName(customerName)
+                     ?? BookingValidator.ValidateSeatCount(seatCount);
+            if (error != null)
+                throw new ValidationException(error);
+
+            customerName = TextHelper.Normalize(customerName);
+
+            if (booking.CustomerName == customerName && booking.SeatCount == seatCount)
+                return false;
+
+            if (_unitOfWork.Bookings.ExistsActive(booking.UserId, booking.TourId, customerName, bookingId))
+                throw new BusinessRuleException("Bu ad ilə bu tura artıq başqa rezervasiyanız var");
+
+            int availableSeats = booking.Tour.Capacity
+                - _unitOfWork.Bookings.GetActiveSeatCount(booking.TourId, bookingId);
+
+            if (seatCount > availableSeats)
+                throw new BusinessRuleException(
+                    $"Kifayət qədər boş yer yoxdur. İstənilən: {seatCount}, bu rezervasiya üçün maksimum: {availableSeats}");
+
+            int delta = seatCount - booking.SeatCount;
+
+            if (delta > 0)
+                AddSeats(booking, delta);
+            else if (delta < 0)
+                RemoveSeats(booking, -delta);
+
+            booking.CustomerName = customerName;
+            booking.SeatCount = seatCount;
+
+            _unitOfWork.SaveChanges();
+
+            return true;
+        }
+
+        private static void AddSeats(Booking booking, int count)
+        {
+            decimal currentPrice = booking.Tour.Price;
+            var lastLine = booking.SeatLines.OrderByDescending(l => l.Id).FirstOrDefault();
+
+            if (lastLine != null && lastLine.PricePerSeat == currentPrice)
+                lastLine.SeatCount += count;
+            else
+                booking.SeatLines.Add(new BookingSeatLine { SeatCount = count, PricePerSeat = currentPrice });
+        }
+
+        private static void RemoveSeats(Booking booking, int count)
+        {
+            int toRemove = count;
+
+            foreach (var line in booking.SeatLines.OrderByDescending(l => l.Id).ToList())
+            {
+                if (toRemove == 0)
+                    break;
+
+                if (line.SeatCount <= toRemove)
+                {
+                    toRemove -= line.SeatCount;
+                    booking.SeatLines.Remove(line);
+                }
+                else
+                {
+                    line.SeatCount -= toRemove;
+                    toRemove = 0;
+                }
+            }
+        }
     }
 }
