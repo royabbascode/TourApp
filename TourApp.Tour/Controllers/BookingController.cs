@@ -154,5 +154,107 @@ namespace TourApp.Tour.Controllers
                 ErrorHandler.Show(ex);
             }
         }
+
+        public void Update()
+        {
+            try
+            {
+                OutputHelper.Title("Rezervasiyanı yenilə");
+
+                int id = ChooseMyBooking(BookingStatus.Active);
+                if (id == 0)
+                    return;
+
+                var booking = _bookingService.GetById(id);
+
+                Console.WriteLine("Dəyişmək istəmədiyiniz sahədə Enter basın.");
+
+                string customerName = InputHelper.ReadStringOrKeep("Müştərinin adı", booking.CustomerName,
+                    BookingValidator.ValidateCustomerName);
+                int seatCount = InputHelper.ReadIntOrKeep("Yer sayı", booking.SeatCount,
+                    BookingValidator.ValidateSeatCount);
+
+                bool changed = _bookingService.Update(id, _session.UserId, customerName, seatCount);
+
+                if (changed)
+                    OutputHelper.Success("Rezervasiya yeniləndi");
+                else
+                    OutputHelper.Info("Heç bir dəyişiklik edilmədi");
+            }
+            catch (Exception ex)
+            {
+                ErrorHandler.Show(ex);
+            }
+        }
+
+        public void Cancel()
+        {
+            try
+            {
+                OutputHelper.Title("Rezervasiyanı ləğv et");
+
+                int id = ChooseMyBooking(BookingStatus.Active);
+                if (id == 0)
+                    return;
+
+                if (!InputHelper.Confirm("Rezervasiyanı ləğv etmək istəyirsiniz?"))
+                {
+                    OutputHelper.Info("Əməliyyat ləğv edildi");
+                    return;
+                }
+
+                bool cancelled = _bookingService.CancelBooking(id, _session.UserId);
+
+                if (cancelled)
+                    OutputHelper.Success("Rezervasiya ləğv edildi, yerlər boşaldıldı");
+                else
+                    OutputHelper.Info("Bu rezervasiya artıq ləğv edilib");
+            }
+            catch (Exception ex)
+            {
+                ErrorHandler.Show(ex);
+            }
+        }
+
+        public void Delete()
+        {
+            try
+            {
+                OutputHelper.Title("Rezervasiyanı sil");
+                OutputHelper.Warning("Silinən rezervasiya siyahıdan tamamilə yox olur. Yalnız ləğv etmək istəyirsinizsə, 'Rezervasiyanı ləğv et' seçin.");
+
+                int id = ChooseMyBooking(null);
+                if (id == 0)
+                    return;
+
+                if (!InputHelper.Confirm("Rezervasiyanı həmişəlik silmək istəyirsiniz?"))
+                {
+                    OutputHelper.Info("Silinmə ləğv edildi");
+                    return;
+                }
+
+                _bookingService.Delete(id, _session.UserId);
+
+                OutputHelper.Success("Rezervasiya silindi");
+            }
+            catch (Exception ex)
+            {
+                ErrorHandler.Show(ex);
+            }
+        }
+
+        private int ChooseMyBooking(BookingStatus? status)
+        {
+            var bookings = _bookingService.GetMyBookings(_session.UserId, status);
+
+            if (bookings.Count == 0)
+            {
+                OutputHelper.Info("Sizin uyğun rezervasiyanız yoxdur");
+                return 0;
+            }
+
+            TableHelper.PrintBookings(bookings);
+            return InputHelper.ReadInt("Rezervasiya Id: ");
+        }
     }
 }
