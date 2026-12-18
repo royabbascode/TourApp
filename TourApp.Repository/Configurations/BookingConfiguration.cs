@@ -25,7 +25,6 @@ namespace TourApp.Repository.Configurations
             builder.ToTable(t =>
             {
                 t.HasCheckConstraint("CK_Bookings_SeatCount", "[SeatCount] > 0 AND [SeatCount] <= 1000");
-                t.HasCheckConstraint("CK_Bookings_PricePerSeat", "[PricePerSeat] > 0 AND [PricePerSeat] <= 100000");
             });
 
             builder.HasQueryFilter(b => !b.IsDeleted);
