@@ -13,5 +13,6 @@ namespace TourApp.Service.Interfaces
         List<Booking> GetBookingsByTour(int tourId);
         List<Booking> SearchBookings(string? customerName);
         List<Booking> FilterBookings(BookingStatus? status, DateTime? fromDate, DateTime? toDate, bool ascending);
+        List<Booking> GetMyBookings(int userId, BookingStatus? status = null);
     }
 }

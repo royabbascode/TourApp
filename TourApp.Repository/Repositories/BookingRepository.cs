@@ -11,7 +11,7 @@ namespace TourApp.Repository.Repositories
         public BookingRepository(AppDbContext context) : base(context) { }
         public List<Booking> Filter(BookingStatus? status, DateTime? fromDate, DateTime? toDate, bool ascending)
         {
-            var query = _dbSet.AsNoTracking().Include(b => b.Tour).AsQueryable();
+            var query = _dbSet.AsNoTracking().Include(b => b.Tour).Include(b => b.SeatLines).AsQueryable();
 
             if (status.HasValue)
                 query = query.Where(b => b.Status == status.Value);
@@ -40,10 +40,10 @@ namespace TourApp.Repository.Repositories
             .Sum(b => b.SeatCount);
 
         public List<Booking> GetByTour(int tourId) => _dbSet.AsNoTracking()
-            .Include(b => b.Tour).Where(b => b.TourId == tourId).ToList();
+            .Include(b => b.Tour).Include(b => b.SeatLines).Where(b => b.TourId == tourId).ToList();
 
         public List<Booking> SearchByCustomerName(string customerName) => _dbSet.AsNoTracking()
-            .Include(b => b.Tour).Where(b => b.CustomerName.Contains(customerName)).ToList();
+            .Include(b => b.Tour).Include(b => b.SeatLines).Where(b => b.CustomerName.Contains(customerName)).ToList();
 
         public List<Booking> GetTrackedByTour(int tourId) => _dbSet.Where(b => b.TourId == tourId).ToList();
 
@@ -56,8 +56,21 @@ namespace TourApp.Repository.Repositories
                          && b.Status == BookingStatus.Active
                          && (excludeBookingId == null || b.Id != excludeBookingId));
 
-        public override List<Booking> GetAll() => _dbSet.AsNoTracking().Include(b => b.Tour).ToList();
+        public override List<Booking> GetAll() => _dbSet.AsNoTracking().Include(b => b.Tour).Include(b => b.SeatLines).ToList();
 
-        public override Booking? GetById(int id) => _dbSet.Include(b => b.Tour).FirstOrDefault(b => b.Id == id);
+        public override Booking? GetById(int id) => _dbSet.Include(b => b.Tour).Include(b => b.SeatLines).FirstOrDefault(b => b.Id == id);
+
+        public List<Booking> GetByUser(int userId, BookingStatus? status = null)
+        {
+            var query = _dbSet.AsNoTracking()
+                .Include(b => b.Tour)
+                .Include(b => b.SeatLines)
+                .Where(b => b.UserId == userId);
+
+            if (status.HasValue)
+                query = query.Where(b => b.Status == status.Value);
+
+            return query.OrderBy(b => b.Tour.StartDate).ThenBy(b => b.Id).ToList();
+        }
     }
 }

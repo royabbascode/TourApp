@@ -138,5 +138,17 @@ namespace TourApp.Service.Services
 
             return _unitOfWork.Bookings.Filter(status, fromDate?.Date, toDate?.Date, ascending);
         }
+
+        public List<Booking> GetMyBookings(int userId, BookingStatus? status = null)
+        {
+            var statusError = BookingValidator.ValidateStatus(status);
+            if (statusError != null)
+                throw new ValidationException(statusError);
+
+            if (_unitOfWork.Users.GetById(userId) == null)
+                throw new NotFoundException("İstifadəçi tapılmadı");
+
+            return _unitOfWork.Bookings.GetByUser(userId, status);
+        }
     }
 }
