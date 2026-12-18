@@ -58,7 +58,10 @@ namespace TourApp.Service.Services
                 CustomerName = customerName,
                 SeatCount = seatCount,
                 Status = BookingStatus.Active,
-                PricePerSeat = tour.Price
+                SeatLines = new List<BookingSeatLine>
+                {
+                    new BookingSeatLine { SeatCount = seatCount, PricePerSeat = tour.Price}
+                }
             };
 
             _unitOfWork.Bookings.Create(booking);

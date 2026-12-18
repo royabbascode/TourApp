@@ -8,6 +8,7 @@ namespace TourApp.Repository.Data
         public DbSet<Tour> Tours => Set<Tour>();
         public DbSet<Booking> Bookings => Set<Booking>();
         public DbSet<User> Users => Set<User>();
+        public DbSet<BookingSeatLine> BookingSeatLines => Set<BookingSeatLine>();
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

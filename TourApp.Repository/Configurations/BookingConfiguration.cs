@@ -17,8 +17,6 @@ namespace TourApp.Repository.Configurations
                 .HasForeignKey(b => b.TourId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.Property(b => b.PricePerSeat).HasColumnType("decimal(18,2)");
-
             builder.HasOne(b => b.User)
                 .WithMany(u => u.Bookings)
                 .HasForeignKey(b => b.UserId)

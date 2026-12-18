@@ -13,6 +13,7 @@ namespace TourApp.Domain.Entities
 
         public int UserId { get; set; }
         public User User { get; set; } = null!;
-        public decimal PricePerSeat { get; set; }
+        public ICollection<BookingSeatLine> SeatLines { get; set; } = new List<BookingSeatLine>();
+        public decimal TotalPrice => SeatLines.Sum(l => l.SeatCount * l.PricePerSeat);
     }
 }
