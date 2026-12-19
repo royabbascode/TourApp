@@ -89,9 +89,9 @@ namespace TourApp.Tour.Helpers
             {
                 string input = ReadRaw($"{question} (hə/yox): ").Trim().ToLowerInvariant();
 
-                if (input is "hə" or "he" or "h")
+                if (input == "hə" || input == "he")
                     return true;
-                if (input is "yox" or "xeyr" or "n")
+                if (input == "yox")
                     return false;
 
                 OutputHelper.Error("Zəhmət olmasa 'hə' və ya 'yox' yazın");
