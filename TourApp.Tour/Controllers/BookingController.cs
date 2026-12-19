@@ -1,5 +1,4 @@
 ﻿using TourApp.Domain.Enums;
-using TourApp.Service.Exceptions;
 using TourApp.Service.Interfaces;
 using TourApp.Service.Validators;
 using TourApp.Tour.Helpers;
@@ -22,31 +21,36 @@ namespace TourApp.Tour.Controllers
 
         public void Create()
         {
-            try
-            {
-                OutputHelper.Title("Yeni rezervasiya");
+            OutputHelper.Title("Yeni rezervasiya");
 
-                var tours = _tourService.GetBookable();
-                if (tours.Count == 0)
+            while (true)
+            {
+                try
                 {
-                    OutputHelper.Info("Hazırda rezervasiya üçün uyğun tur yoxdur");
+                    var tours = _tourService.GetBookable();
+                    if (tours.Count == 0)
+                    {
+                        OutputHelper.Info("Hazırda rezervasiya üçün uyğun tur yoxdur");
+                        return;
+                    }
+
+                    TableHelper.PrintBookableTours(tours);
+
+                    int tourId = InputHelper.ReadInt("Tur Id: ",
+                        value => tours.Any(t => t.Id == value) ? null : "Siyahıda belə tur yoxdur. Siyahıdakı Id-lərdən birini yazın");
+                    string customerName = InputHelper.ReadString("Müştərinin adı və soyadı: ", BookingValidator.ValidateCustomerName);
+                    int seatCount = InputHelper.ReadInt("Yer sayı: ", BookingValidator.ValidateSeatCount);
+
+                    var booking = _bookingService.Create(tourId, _session.UserId, customerName, seatCount);
+
+                    OutputHelper.Success($"Rezervasiya yaradıldı. Id: {booking.Id}");
                     return;
                 }
-
-                TableHelper.PrintBookableTours(tours);
-
-                int tourId = InputHelper.ReadInt("Tur Id: ",
-                    value => tours.Any(t => t.Id == value) ? null : "Siyahıda belə tur yoxdur. Siyahıdakı Id-lərdən birini yazın (ləğv üçün x)");
-                string customerName = InputHelper.ReadString("Müştərinin adı və soyadı: ", BookingValidator.ValidateCustomerName);
-                int seatCount = InputHelper.ReadInt("Yer sayı: ", BookingValidator.ValidateSeatCount);
-
-                var booking = _bookingService.Create(tourId, _session.UserId, customerName, seatCount);
-
-                OutputHelper.Success($"Rezervasiya yaradıldı. Id: {booking.Id}");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
@@ -67,59 +71,45 @@ namespace TourApp.Tour.Controllers
 
         public void ShowById()
         {
-            try
-            {
-                OutputHelper.Title("Id ilə rezervasiya");
+            OutputHelper.Title("Id ilə rezervasiya");
 
-                while (true)
+            while (true)
+            {
+                try
                 {
                     int id = InputHelper.ReadInt("Rezervasiya Id: ");
 
-                    try
-                    {
-                        var booking = _bookingService.GetById(id);
-                        TableHelper.PrintBookingDetails(booking);
-                        break;
-                    }
-                    catch (NotFoundException ex)
-                    {
-                        OutputHelper.Error(ex.Message);
-                        OutputHelper.Info("Yenidən cəhd edin və ya ləğv etmək üçün x yazın");
-                    }
+                    var booking = _bookingService.GetById(id);
+                    TableHelper.PrintBookingDetails(booking);
+                    return;
                 }
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void ShowByTour()
         {
-            try
-            {
-                OutputHelper.Title("Turun rezervasiyaları");
+            OutputHelper.Title("Turun rezervasiyaları");
 
-                while (true)
+            while (true)
+            {
+                try
                 {
                     int tourId = InputHelper.ReadInt("Tur Id: ");
 
-                    try
-                    {
-                        var bookings = _bookingService.GetBookingsByTour(tourId);
-                        TableHelper.PrintBookings(bookings);
-                        break;
-                    }
-                    catch (NotFoundException ex)
-                    {
-                        OutputHelper.Error(ex.Message);
-                        OutputHelper.Info("Yenidən cəhd edin və ya ləğv etmək üçün x yazın");
-                    }
+                    var bookings = _bookingService.GetBookingsByTour(tourId);
+                    TableHelper.PrintBookings(bookings);
+                    return;
                 }
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
@@ -183,89 +173,104 @@ namespace TourApp.Tour.Controllers
 
         public void Update()
         {
-            try
-            {
-                OutputHelper.Title("Rezervasiyanı yenilə");
+            OutputHelper.Title("Rezervasiyanı yenilə");
 
-                int id = ChooseMyBooking(BookingStatus.Active);
-                if (id == 0)
+            while (true)
+            {
+                try
+                {
+                    int id = ChooseMyBooking(BookingStatus.Active);
+                    if (id == 0)
+                        return;
+
+                    var booking = _bookingService.GetById(id);
+
+                    Console.WriteLine("Dəyişmək istəmədiyiniz sahədə Enter basın.");
+
+                    string customerName = InputHelper.ReadStringOrKeep("Müştərinin adı", booking.CustomerName,
+                        BookingValidator.ValidateCustomerName);
+                    int seatCount = InputHelper.ReadIntOrKeep("Yer sayı", booking.SeatCount,
+                        BookingValidator.ValidateSeatCount);
+
+                    bool changed = _bookingService.Update(id, _session.UserId, customerName, seatCount);
+
+                    if (changed)
+                        OutputHelper.Success("Rezervasiya yeniləndi");
+                    else
+                        OutputHelper.Info("Heç bir dəyişiklik edilmədi");
                     return;
-
-                var booking = _bookingService.GetById(id);
-
-                Console.WriteLine("Dəyişmək istəmədiyiniz sahədə Enter basın.");
-
-                string customerName = InputHelper.ReadStringOrKeep("Müştərinin adı", booking.CustomerName,
-                    BookingValidator.ValidateCustomerName);
-                int seatCount = InputHelper.ReadIntOrKeep("Yer sayı", booking.SeatCount,
-                    BookingValidator.ValidateSeatCount);
-
-                bool changed = _bookingService.Update(id, _session.UserId, customerName, seatCount);
-
-                if (changed)
-                    OutputHelper.Success("Rezervasiya yeniləndi");
-                else
-                    OutputHelper.Info("Heç bir dəyişiklik edilmədi");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void Cancel()
         {
-            try
+            OutputHelper.Title("Rezervasiyanı ləğv et");
+
+            while (true)
             {
-                OutputHelper.Title("Rezervasiyanı ləğv et");
-
-                int id = ChooseMyBooking(BookingStatus.Active);
-                if (id == 0)
-                    return;
-
-                if (!InputHelper.Confirm("Rezervasiyanı ləğv etmək istəyirsiniz?"))
+                try
                 {
-                    OutputHelper.Info("Əməliyyat ləğv edildi");
+                    int id = ChooseMyBooking(BookingStatus.Active);
+                    if (id == 0)
+                        return;
+
+                    if (!InputHelper.Confirm("Rezervasiyanı ləğv etmək istəyirsiniz?"))
+                    {
+                        OutputHelper.Info("Əməliyyat ləğv edildi");
+                        return;
+                    }
+
+                    bool cancelled = _bookingService.CancelBooking(id, _session.UserId);
+
+                    if (cancelled)
+                        OutputHelper.Success("Rezervasiya ləğv edildi, yerlər boşaldıldı");
+                    else
+                        OutputHelper.Info("Bu rezervasiya artıq ləğv edilib");
                     return;
                 }
-
-                bool cancelled = _bookingService.CancelBooking(id, _session.UserId);
-
-                if (cancelled)
-                    OutputHelper.Success("Rezervasiya ləğv edildi, yerlər boşaldıldı");
-                else
-                    OutputHelper.Info("Bu rezervasiya artıq ləğv edilib");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void Delete()
         {
-            try
+            OutputHelper.Title("Rezervasiyanı sil");
+            OutputHelper.Warning("Silinən rezervasiya siyahıdan tamamilə yox olur. Yalnız ləğv etmək istəyirsinizsə, 'Rezervasiyanı ləğv et' seçin.");
+
+            while (true)
             {
-                OutputHelper.Title("Rezervasiyanı sil");
-                OutputHelper.Warning("Silinən rezervasiya siyahıdan tamamilə yox olur. Yalnız ləğv etmək istəyirsinizsə, 'Rezervasiyanı ləğv et' seçin.");
-
-                int id = ChooseMyBooking(null);
-                if (id == 0)
-                    return;
-
-                if (!InputHelper.Confirm("Rezervasiyanı həmişəlik silmək istəyirsiniz?"))
+                try
                 {
-                    OutputHelper.Info("Silinmə ləğv edildi");
+                    int id = ChooseMyBooking(null);
+                    if (id == 0)
+                        return;
+
+                    if (!InputHelper.Confirm("Rezervasiyanı həmişəlik silmək istəyirsiniz?"))
+                    {
+                        OutputHelper.Info("Silinmə ləğv edildi");
+                        return;
+                    }
+
+                    _bookingService.Delete(id, _session.UserId);
+
+                    OutputHelper.Success("Rezervasiya silindi");
                     return;
                 }
-
-                _bookingService.Delete(id, _session.UserId);
-
-                OutputHelper.Success("Rezervasiya silindi");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
@@ -281,7 +286,7 @@ namespace TourApp.Tour.Controllers
 
             TableHelper.PrintBookings(bookings);
             return InputHelper.ReadInt("Rezervasiya Id: ",
-                value => bookings.Any(b => b.Id == value) ? null : "Siyahıda belə rezervasiya yoxdur. Siyahıdakı Id-lərdən birini yazın (ləğv üçün x)");
+                value => bookings.Any(b => b.Id == value) ? null : "Siyahıda belə rezervasiya yoxdur. Siyahıdakı Id-lərdən birini yazın");
         }
     }
 }

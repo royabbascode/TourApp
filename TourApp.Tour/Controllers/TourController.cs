@@ -1,8 +1,6 @@
-﻿using TourApp.Service.Exceptions;
-using TourApp.Service.Interfaces;
+﻿using TourApp.Service.Interfaces;
 using TourApp.Service.Validators;
 using TourApp.Tour.Helpers;
-using TourEntity = TourApp.Domain.Entities.Tour;
 
 namespace TourApp.Tour.Controllers
 {
@@ -32,16 +30,23 @@ namespace TourApp.Tour.Controllers
 
         public void ShowById()
         {
-            try
-            {
-                OutputHelper.Title("Id ilə tur");
+            OutputHelper.Title("Id ilə tur");
 
-                var tour = AskTour();
-                TableHelper.PrintTours(new[] { tour });
-            }
-            catch (Exception ex)
+            while (true)
             {
-                ErrorHandler.Show(ex);
+                try
+                {
+                    int id = InputHelper.ReadInt("Tur Id: ");
+
+                    var tour = _tourService.GetById(id);
+                    TableHelper.PrintTours(new[] { tour });
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
@@ -114,139 +119,147 @@ namespace TourApp.Tour.Controllers
 
         public void ShowAvailableSeats()
         {
-            try
-            {
-                OutputHelper.Title("Turun boş yerləri");
+            OutputHelper.Title("Turun boş yerləri");
 
-                var tour = AskTour();
-                int available = _tourService.GetAvailableSeats(tour.Id);
-
-                Console.WriteLine($"Tur: {tour.Name}");
-                Console.WriteLine($"Tutum: {tour.Capacity}");
-                Console.WriteLine($"Boş yer: {available}");
-            }
-            catch (Exception ex)
+            while (true)
             {
-                ErrorHandler.Show(ex);
+                try
+                {
+                    int id = InputHelper.ReadInt("Tur Id: ");
+
+                    var tour = _tourService.GetById(id);
+                    int available = _tourService.GetAvailableSeats(id);
+
+                    Console.WriteLine($"Tur: {tour.Name}");
+                    Console.WriteLine($"Tutum: {tour.Capacity}");
+                    Console.WriteLine($"Boş yer: {available}");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void ShowMostBooked()
         {
-            try
-            {
-                OutputHelper.Title("Ən çox rezerv olunan turlar");
+            OutputHelper.Title("Ən çox rezerv olunan turlar");
 
-                int topCount = InputHelper.ReadInt("Neçə tur göstərilsin: ", TourValidator.ValidateTopCount);
-
-                var items = _tourService.GetMostBooked(topCount);
-                TableHelper.PrintMostBooked(items);
-            }
-            catch (Exception ex)
+            while (true)
             {
-                ErrorHandler.Show(ex);
+                try
+                {
+                    int topCount = InputHelper.ReadInt("Neçə tur göstərilsin: ", TourValidator.ValidateTopCount);
+
+                    var items = _tourService.GetMostBooked(topCount);
+                    TableHelper.PrintMostBooked(items);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void Create()
         {
-            try
+            OutputHelper.Title("Yeni tur");
+
+            while (true)
             {
-                OutputHelper.Title("Yeni tur");
+                try
+                {
+                    string name = InputHelper.ReadString("Ad: ", TourValidator.ValidateName);
+                    string destination = InputHelper.ReadString("Təyinat yeri: ", TourValidator.ValidateDestination);
+                    DateTime startDate = InputHelper.ReadDate("Başlama tarixi (gg.aa.iiii): ", TourValidator.ValidateStartDate);
+                    decimal price = InputHelper.ReadDecimal("Qiymət (AZN): ", TourValidator.ValidatePrice);
+                    int capacity = InputHelper.ReadInt("Tutum (yer sayı): ", TourValidator.ValidateCapacity);
 
-                string name = InputHelper.ReadString("Ad: ", TourValidator.ValidateName);
-                string destination = InputHelper.ReadString("Təyinat yeri: ", TourValidator.ValidateDestination);
-                DateTime startDate = InputHelper.ReadDate("Başlama tarixi (gg.aa.iiii): ", TourValidator.ValidateStartDate);
-                decimal price = InputHelper.ReadDecimal("Qiymət (AZN): ", TourValidator.ValidatePrice);
-                int capacity = InputHelper.ReadInt("Tutum (yer sayı): ", TourValidator.ValidateCapacity);
+                    var tour = _tourService.Create(name, destination, startDate, price, capacity);
 
-                var tour = _tourService.Create(name, destination, startDate, price, capacity);
-
-                OutputHelper.Success($"Tur yaradıldı. Id: {tour.Id}");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                    OutputHelper.Success($"Tur yaradıldı. Id: {tour.Id}");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void Update()
         {
-            try
+            OutputHelper.Title("Turu yenilə");
+
+            while (true)
             {
-                OutputHelper.Title("Turu yenilə");
+                try
+                {
+                    int id = InputHelper.ReadInt("Tur Id: ");
+                    var tour = _tourService.GetById(id);
 
-                var tour = AskTour();
-                int id = tour.Id;
+                    TableHelper.PrintTours(new[] { tour });
+                    Console.WriteLine("Dəyişmək istəmədiyiniz sahədə Enter basın.");
 
-                TableHelper.PrintTours(new[] { tour });
-                Console.WriteLine("Dəyişmək istəmədiyiniz sahədə Enter basın.");
+                    string name = InputHelper.ReadStringOrKeep("Ad", tour.Name, TourValidator.ValidateName);
+                    string destination = InputHelper.ReadStringOrKeep("Təyinat yeri", tour.Destination, TourValidator.ValidateDestination);
+                    DateTime startDate = InputHelper.ReadDateOrKeep("Başlama tarixi", tour.StartDate, TourValidator.ValidateStartDate);
+                    decimal price = InputHelper.ReadDecimalOrKeep("Qiymət", tour.Price, TourValidator.ValidatePrice);
+                    int capacity = InputHelper.ReadIntOrKeep("Tutum", tour.Capacity, TourValidator.ValidateCapacity);
 
-                string name = InputHelper.ReadStringOrKeep("Ad", tour.Name, TourValidator.ValidateName);
-                string destination = InputHelper.ReadStringOrKeep("Təyinat yeri", tour.Destination, TourValidator.ValidateDestination);
-                DateTime startDate = InputHelper.ReadDateOrKeep("Başlama tarixi", tour.StartDate, TourValidator.ValidateStartDate);
-                decimal price = InputHelper.ReadDecimalOrKeep("Qiymət", tour.Price, TourValidator.ValidatePrice);
-                int capacity = InputHelper.ReadIntOrKeep("Tutum", tour.Capacity, TourValidator.ValidateCapacity);
+                    bool changed = _tourService.Update(id, name, destination, startDate, price, capacity);
 
-                bool changed = _tourService.Update(id, name, destination, startDate, price, capacity);
-
-                if (changed)
-                    OutputHelper.Success("Tur yeniləndi");
-                else
-                    OutputHelper.Info("Heç bir dəyişiklik edilmədi");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                    if (changed)
+                        OutputHelper.Success("Tur yeniləndi");
+                    else
+                        OutputHelper.Info("Heç bir dəyişiklik edilmədi");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void Delete()
         {
-            try
-            {
-                OutputHelper.Title("Turu sil");
+            OutputHelper.Title("Turu sil");
 
-                var tour = AskTour();
-                int id = tour.Id;
-
-                TableHelper.PrintTours(new[] { tour });
-
-                int activeCount = _tourService.GetActiveBookingCount(id);
-                if (activeCount > 0)
-                    OutputHelper.Warning($"Diqqət: bu turun {activeCount} aktiv rezervasiyası var. Tur silinsə, onlar da silinəcək.");
-
-                if (!InputHelper.Confirm("Turu silmək istəyirsiniz?"))
-                {
-                    OutputHelper.Info("Silinmə ləğv edildi");
-                    return;
-                }
-
-                int deletedBookings = _tourService.Delete(id);
-
-                OutputHelper.Success($"Tur silindi. Birlikdə silinən rezervasiya sayı: {deletedBookings}");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
-            }
-        }
-
-        // Tur tapılana qədər Id soruşur. İstifadəçi x yazsa, CancelledException atılır.
-        private TourEntity AskTour()
-        {
             while (true)
             {
-                int id = InputHelper.ReadInt("Tur Id: ");
-
                 try
                 {
-                    return _tourService.GetById(id);
+                    int id = InputHelper.ReadInt("Tur Id: ");
+                    var tour = _tourService.GetById(id);
+
+                    TableHelper.PrintTours(new[] { tour });
+
+                    int activeCount = _tourService.GetActiveBookingCount(id);
+                    if (activeCount > 0)
+                        OutputHelper.Warning($"Diqqət: bu turun {activeCount} aktiv rezervasiyası var. Tur silinsə, onlar da silinəcək.");
+
+                    if (!InputHelper.Confirm("Turu silmək istəyirsiniz?"))
+                    {
+                        OutputHelper.Info("Silinmə ləğv edildi");
+                        return;
+                    }
+
+                    int deletedBookings = _tourService.Delete(id);
+
+                    OutputHelper.Success($"Tur silindi. Birlikdə silinən rezervasiya sayı: {deletedBookings}");
+                    return;
                 }
-                catch (NotFoundException ex)
+                catch (Exception ex)
                 {
-                    OutputHelper.Error(ex.Message);
-                    OutputHelper.Info("Yenidən cəhd edin və ya ləğv etmək üçün x yazın");
+                    if (!ErrorHandler.Show(ex))
+                        return;
                 }
             }
         }

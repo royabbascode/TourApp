@@ -4,22 +4,24 @@ namespace TourApp.Tour.Helpers
 {
     public static class ErrorHandler
     {
-        public static void Show(Exception ex)
+        public static bool Show(Exception ex)
         {
             if (ex is CancelledException)
             {
                 OutputHelper.Info("Əməliyyat ləğv edildi");
-                return;
+                return false;
             }
 
             if (ex is AppException)
             {
                 OutputHelper.Error(ex.Message);
-                return;
+                OutputHelper.Info("Yenidən cəhd edin və ya ləğv etmək üçün x yazın");
+                return true;
             }
 
             OutputHelper.Error("Gözlənilməz xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.");
             WriteLog(ex);
+            return false;
         }
 
         private static void WriteLog(Exception ex)

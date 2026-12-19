@@ -18,48 +18,58 @@ namespace TourApp.Tour.Controllers
 
         public void Register()
         {
-            try
+            OutputHelper.Title("Qeydiyyat");
+            OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
+
+            while (true)
             {
-                OutputHelper.Title("Qeydiyyat");
-                OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
+                try
+                {
+                    string fullName = InputHelper.ReadString("Ad və soyad: ", AuthValidator.ValidateFullName);
+                    string email = InputHelper.ReadString("E-poçt: ", AuthValidator.ValidateEmail);
+                    string password = InputHelper.ReadPassword("Şifrə: ", AuthValidator.ValidatePassword);
+                    string confirmPassword = InputHelper.ReadPassword("Şifrənin təsdiqi: ",
+                        confirm => AuthValidator.ValidateConfirmPassword(password, confirm));
 
-                string fullName = InputHelper.ReadString("Ad və soyad: ", AuthValidator.ValidateFullName);
-                string email = InputHelper.ReadString("E-poçt: ", AuthValidator.ValidateEmail);
-                string password = InputHelper.ReadPassword("Şifrə: ", AuthValidator.ValidatePassword);
-                string confirmPassword = InputHelper.ReadPassword("Şifrənin təsdiqi: ",
-                    confirm => AuthValidator.ValidateConfirmPassword(password, confirm));
+                    var user = _authService.Register(fullName, email, password, confirmPassword);
 
-                var user = _authService.Register(fullName, email, password, confirmPassword);
-
-                _session.Login(user);
-                OutputHelper.Success($"Qeydiyyat uğurludur. Xoş gəldiniz, {user.FullName}!");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                    _session.Login(user);
+                    OutputHelper.Success($"Qeydiyyat uğurludur. Xoş gəldiniz, {user.FullName}!");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
         public void Login()
         {
-            try
+            OutputHelper.Title("Daxil ol");
+            OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
+
+            while (true)
             {
-                OutputHelper.Title("Daxil ol");
-                OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
+                try
+                {
+                    string email = InputHelper.ReadString("E-poçt: ",
+                        value => string.IsNullOrWhiteSpace(value) ? "E-poçt boş ola bilməz" : null);
+                    string password = InputHelper.ReadPassword("Şifrə: ",
+                        value => string.IsNullOrWhiteSpace(value) ? "Şifrə boş ola bilməz" : null);
 
-                string email = InputHelper.ReadString("E-poçt: ",
-                    value => string.IsNullOrWhiteSpace(value) ? "E-poçt boş ola bilməz" : null);
-                string password = InputHelper.ReadPassword("Şifrə: ",
-                    value => string.IsNullOrWhiteSpace(value) ? "Şifrə boş ola bilməz" : null);
+                    var user = _authService.Login(email, password);
 
-                var user = _authService.Login(email, password);
-
-                _session.Login(user);
-                OutputHelper.Success($"Xoş gəldiniz, {user.FullName}!");
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Show(ex);
+                    _session.Login(user);
+                    OutputHelper.Success($"Xoş gəldiniz, {user.FullName}!");
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    if (!ErrorHandler.Show(ex))
+                        return;
+                }
             }
         }
 
