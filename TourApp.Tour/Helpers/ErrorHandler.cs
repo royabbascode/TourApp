@@ -6,6 +6,12 @@ namespace TourApp.Tour.Helpers
     {
         public static void Show(Exception ex)
         {
+            if (ex is CancelledException)
+            {
+                OutputHelper.Info("Əməliyyat ləğv edildi");
+                return;
+            }
+
             if (ex is AppException)
             {
                 OutputHelper.Error(ex.Message);
