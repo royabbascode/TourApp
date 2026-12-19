@@ -9,5 +9,10 @@
 
             return string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         }
+
+        public static string NormalizeForSearch(string? text)
+        {
+            return Normalize(text).Replace('İ', 'i');
+        }
     }
 }

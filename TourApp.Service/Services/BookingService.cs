@@ -123,7 +123,7 @@ namespace TourApp.Service.Services
 
         public List<Booking> SearchBookings(string? customerName)
         {
-            customerName = TextHelper.Normalize(customerName);
+            customerName = TextHelper.NormalizeForSearch(customerName);
 
             return _unitOfWork.Bookings.SearchByCustomerName(customerName);
         }

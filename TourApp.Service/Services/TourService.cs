@@ -124,7 +124,7 @@ namespace TourApp.Service.Services
 
         public List<Tour> Search(string? keyword)
         {
-            keyword = TextHelper.Normalize(keyword);
+            keyword = TextHelper.NormalizeForSearch(keyword);
 
             if (keyword.Length == 0)
                 return GetAll();
@@ -140,7 +140,7 @@ namespace TourApp.Service.Services
             if (error != null)
                 throw new ValidationException(error);
 
-            destination = TextHelper.Normalize(destination);
+            destination = TextHelper.NormalizeForSearch(destination);
 
             return _unitOfWork.Tours.Filter(destination.Length == 0 ? null : destination,
                 minPrice, maxPrice, fromDate?.Date, toDate?.Date, ascending);
