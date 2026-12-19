@@ -178,7 +178,15 @@ namespace TourApp.Tour.Helpers
         private static string ReadRaw(string prompt)
         {
             Console.Write(prompt);
-            return ReadLineOrExit();
+            string line = ReadLineOrExit();
+            CheckCancel(line);
+            return line;
+        }
+
+        private static void CheckCancel(string input)
+        {
+            if (input.Trim().ToLowerInvariant() == "x")
+                throw new CancelledException();
         }
 
         private static string ReadLineOrExit()
@@ -197,7 +205,11 @@ namespace TourApp.Tour.Helpers
             Console.Write(prompt);
 
             if (Console.IsInputRedirected)
-                return ReadLineOrExit();
+            {
+                string line = ReadLineOrExit();
+                CheckCancel(line);
+                return line;
+            }
 
             var password = new StringBuilder();
             while (true)
@@ -207,6 +219,7 @@ namespace TourApp.Tour.Helpers
                 if (key.Key == ConsoleKey.Enter)
                 {
                     Console.WriteLine();
+                    CheckCancel(password.ToString());
                     return password.ToString();
                 }
 

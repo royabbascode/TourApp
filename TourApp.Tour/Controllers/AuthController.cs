@@ -21,6 +21,7 @@ namespace TourApp.Tour.Controllers
             try
             {
                 OutputHelper.Title("Qeydiyyat");
+                OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
 
                 string fullName = InputHelper.ReadString("Ad və soyad: ", AuthValidator.ValidateFullName);
                 string email = InputHelper.ReadString("E-poçt: ", AuthValidator.ValidateEmail);
@@ -44,6 +45,7 @@ namespace TourApp.Tour.Controllers
             try
             {
                 OutputHelper.Title("Daxil ol");
+                OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
 
                 string email = InputHelper.ReadString("E-poçt: ",
                     value => string.IsNullOrWhiteSpace(value) ? "E-poçt boş ola bilməz" : null);

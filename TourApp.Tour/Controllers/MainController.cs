@@ -89,6 +89,7 @@ namespace TourApp.Tour.Controllers
             while (!back)
             {
                 OutputHelper.Title("Turlar");
+                OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
                 Console.WriteLine("1. Bütün turlar");
                 Console.WriteLine("2. Id ilə tur");
                 Console.WriteLine("3. Yeni tur");
@@ -132,6 +133,7 @@ namespace TourApp.Tour.Controllers
             while (!back)
             {
                 OutputHelper.Title("Rezervasiyalar");
+                OutputHelper.Info("Əməliyyat zamanı x yazsanız, əməliyyat ləğv olunur");
                 Console.WriteLine("1. Bütün rezervasiyalar");
                 Console.WriteLine("2. Id ilə rezervasiya");
                 Console.WriteLine("3. Yeni rezervasiya");
