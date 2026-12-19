@@ -1,4 +1,5 @@
-﻿using TourApp.Service.Exceptions;
+﻿using System.Data.Common;
+using TourApp.Service.Exceptions;
 
 namespace TourApp.Tour.Helpers
 {
@@ -19,8 +20,30 @@ namespace TourApp.Tour.Helpers
                 return true;
             }
 
-            OutputHelper.Error("Gözlənilməz xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.");
             WriteLog(ex);
+
+            if (IsDatabaseError(ex))
+            {
+                OutputHelper.Error("Verilənlər bazası ilə əlaqə qurulmadı. SQL Server-in işlədiyini yoxlayıb yenidən cəhd edin.");
+                return false;
+            }
+
+            OutputHelper.Error("Gözlənilməz xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.");
+            return false;
+        }
+
+        private static bool IsDatabaseError(Exception ex)
+        {
+            Exception? current = ex;
+
+            while (current != null)
+            {
+                if (current is DbException)
+                    return true;
+
+                current = current.InnerException;
+            }
+
             return false;
         }
 

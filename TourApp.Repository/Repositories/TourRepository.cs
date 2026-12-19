@@ -35,13 +35,17 @@ namespace TourApp.Repository.Repositories
         }
 
         public List<TourSeatSummary> GetMostBooked(int topCount)
-            => _context.Bookings.Where(b => b.Status == BookingStatus.Active)
+        {
+            var rows = _context.Bookings.Where(b => b.Status == BookingStatus.Active)
                 .GroupBy(b => new { b.TourId, b.Tour.Name, b.Tour.Capacity })
-                .Select(g => new TourSeatSummary(g.Key.Name, g.Sum(b => b.SeatCount), g.Key.Capacity))
+                .Select(g => new { g.Key.Name, g.Key.Capacity, TotalSeats = g.Sum(b => b.SeatCount) })
                 .OrderByDescending(x => x.TotalSeats)
-                .ThenBy(x => x.TourName)
+                .ThenBy(x => x.Name)
                 .Take(topCount)
                 .ToList();
+
+            return rows.Select(x => new TourSeatSummary(x.Name, x.TotalSeats, x.Capacity)).ToList();
+        }
 
         public List<Tour> Search(string keyword) => _dbSet.AsNoTracking()
             .Where(t => t.Name.Contains(keyword) || t.Destination.Contains(keyword)).ToList();

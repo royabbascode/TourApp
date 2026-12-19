@@ -15,6 +15,8 @@ namespace TourApp.Service.Validators
                 return "Tur adı boş ola bilməz";
             if (TextHelper.Normalize(name).Length > MaxTextLength)
                 return $"Tur adı {MaxTextLength} simvoldan çox ola bilməz";
+            if (!name.Any(char.IsLetter))
+                return "Tur adında ən azı bir hərf olmalıdır";
             return null;
         }
 
@@ -24,6 +26,8 @@ namespace TourApp.Service.Validators
                 return "Təyinat yeri boş ola bilməz";
             if (TextHelper.Normalize(destination).Length > MaxTextLength)
                 return $"Təyinat yeri {MaxTextLength} simvoldan çox ola bilməz";
+            if (!destination.Any(char.IsLetter))
+                return "Təyinat yerində ən azı bir hərf olmalıdır";
             return null;
         }
 

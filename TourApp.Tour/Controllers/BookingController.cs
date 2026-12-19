@@ -61,6 +61,12 @@ namespace TourApp.Tour.Controllers
                 OutputHelper.Title("Bütün rezervasiyalar");
 
                 var bookings = _bookingService.GetAll();
+                if (bookings.Count == 0)
+                {
+                    OutputHelper.Info("Hələ heç bir rezervasiya yoxdur");
+                    return;
+                }
+
                 TableHelper.PrintBookings(bookings);
             }
             catch (Exception ex)
@@ -77,6 +83,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasBookings())
+                        return;
+
                     int id = InputHelper.ReadInt("Rezervasiya Id: ");
 
                     var booking = _bookingService.GetById(id);
@@ -99,9 +108,20 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasBookings())
+                        return;
+
+                    TableHelper.PrintTours(_tourService.GetAll());
+
                     int tourId = InputHelper.ReadInt("Tur Id: ");
 
                     var bookings = _bookingService.GetBookingsByTour(tourId);
+                    if (bookings.Count == 0)
+                    {
+                        OutputHelper.Info("Bu tur üçün rezervasiya yoxdur");
+                        return;
+                    }
+
                     TableHelper.PrintBookings(bookings);
                     return;
                 }
@@ -119,9 +139,18 @@ namespace TourApp.Tour.Controllers
             {
                 OutputHelper.Title("Rezervasiya axtarışı");
 
+                if (!HasBookings())
+                    return;
+
                 string name = InputHelper.ReadString("Müştərinin adı (hissəsi də olar): ");
 
                 var bookings = _bookingService.SearchBookings(name);
+                if (bookings.Count == 0)
+                {
+                    OutputHelper.Info("Heç bir rezervasiya tapılmadı");
+                    return;
+                }
+
                 TableHelper.PrintBookings(bookings);
             }
             catch (Exception ex)
@@ -135,6 +164,10 @@ namespace TourApp.Tour.Controllers
             try
             {
                 OutputHelper.Title("Rezervasiyaların filtri");
+
+                if (!HasBookings())
+                    return;
+
                 Console.WriteLine("Tarix sahələrini boş buraxmaq olar (Enter).");
 
                 int statusChoice = InputHelper.ReadInt("Status (0 - hamısı, 1 - aktiv, 2 - ləğv edilib): ",
@@ -163,6 +196,12 @@ namespace TourApp.Tour.Controllers
                     value => value == 1 || value == 2 ? null : "1 və ya 2 daxil edin");
 
                 var bookings = _bookingService.FilterBookings(status, fromDate, toDate, order == 1);
+                if (bookings.Count == 0)
+                {
+                    OutputHelper.Info("Bu şərtlərə uyğun rezervasiya tapılmadı");
+                    return;
+                }
+
                 TableHelper.PrintBookings(bookings);
             }
             catch (Exception ex)
@@ -179,6 +218,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasBookings())
+                        return;
+
                     int id = ChooseMyBooking(BookingStatus.Active);
                     if (id == 0)
                         return;
@@ -216,6 +258,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasBookings())
+                        return;
+
                     int id = ChooseMyBooking(BookingStatus.Active);
                     if (id == 0)
                         return;
@@ -251,6 +296,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasBookings())
+                        return;
+
                     int id = ChooseMyBooking(null);
                     if (id == 0)
                         return;
@@ -272,6 +320,15 @@ namespace TourApp.Tour.Controllers
                         return;
                 }
             }
+        }
+
+        private bool HasBookings()
+        {
+            if (_bookingService.GetAll().Count > 0)
+                return true;
+
+            OutputHelper.Info("Hələ heç bir rezervasiya yoxdur");
+            return false;
         }
 
         private int ChooseMyBooking(BookingStatus? status)
