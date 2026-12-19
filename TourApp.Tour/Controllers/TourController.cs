@@ -20,6 +20,12 @@ namespace TourApp.Tour.Controllers
                 OutputHelper.Title("Bütün turlar");
 
                 var tours = _tourService.GetAll();
+                if (tours.Count == 0)
+                {
+                    OutputHelper.Info("Hazırda heç bir tur yoxdur");
+                    return;
+                }
+
                 TableHelper.PrintTours(tours);
             }
             catch (Exception ex)
@@ -36,6 +42,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasTours())
+                        return;
+
                     int id = InputHelper.ReadInt("Tur Id: ");
 
                     var tour = _tourService.GetById(id);
@@ -59,6 +68,12 @@ namespace TourApp.Tour.Controllers
                 string keyword = InputHelper.ReadString("Axtarış sözü (ad və ya təyinat yeri): ");
 
                 var tours = _tourService.Search(keyword);
+                if (tours.Count == 0)
+                {
+                    OutputHelper.Info("Heç bir tur tapılmadı");
+                    return;
+                }
+
                 TableHelper.PrintTours(tours);
             }
             catch (Exception ex)
@@ -109,6 +124,12 @@ namespace TourApp.Tour.Controllers
                     destination = null;
 
                 var tours = _tourService.Filter(destination, minPrice, maxPrice, fromDate, toDate, order == 1);
+                if (tours.Count == 0)
+                {
+                    OutputHelper.Info("Bu şərtlərə uyğun tur tapılmadı");
+                    return;
+                }
+
                 TableHelper.PrintTours(tours);
             }
             catch (Exception ex)
@@ -125,6 +146,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasTours())
+                        return;
+
                     int id = InputHelper.ReadInt("Tur Id: ");
 
                     var tour = _tourService.GetById(id);
@@ -151,9 +175,18 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasTours())
+                        return;
+
                     int topCount = InputHelper.ReadInt("Neçə tur göstərilsin: ", TourValidator.ValidateTopCount);
 
                     var items = _tourService.GetMostBooked(topCount);
+                    if (items.Count == 0)
+                    {
+                        OutputHelper.Info("Hələ heç bir turun rezervasiyası yoxdur");
+                        return;
+                    }
+
                     TableHelper.PrintMostBooked(items);
                     return;
                 }
@@ -200,6 +233,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasTours())
+                        return;
+
                     int id = InputHelper.ReadInt("Tur Id: ");
                     var tour = _tourService.GetById(id);
 
@@ -236,6 +272,9 @@ namespace TourApp.Tour.Controllers
             {
                 try
                 {
+                    if (!HasTours())
+                        return;
+
                     int id = InputHelper.ReadInt("Tur Id: ");
                     var tour = _tourService.GetById(id);
 
@@ -262,6 +301,15 @@ namespace TourApp.Tour.Controllers
                         return;
                 }
             }
+        }
+
+        private bool HasTours()
+        {
+            if (_tourService.GetAll().Count > 0)
+                return true;
+
+            OutputHelper.Info("Hazırda heç bir tur yoxdur");
+            return false;
         }
     }
 }
