@@ -1,6 +1,8 @@
-﻿using TourApp.Service.Interfaces;
+﻿using TourApp.Service.Exceptions;
+using TourApp.Service.Interfaces;
 using TourApp.Service.Validators;
 using TourApp.Tour.Helpers;
+using TourEntity = TourApp.Domain.Entities.Tour;
 
 namespace TourApp.Tour.Controllers
 {
@@ -34,9 +36,7 @@ namespace TourApp.Tour.Controllers
             {
                 OutputHelper.Title("Id ilə tur");
 
-                int id = InputHelper.ReadInt("Tur Id: ");
-
-                var tour = _tourService.GetById(id);
+                var tour = AskTour();
                 TableHelper.PrintTours(new[] { tour });
             }
             catch (Exception ex)
@@ -118,10 +118,8 @@ namespace TourApp.Tour.Controllers
             {
                 OutputHelper.Title("Turun boş yerləri");
 
-                int id = InputHelper.ReadInt("Tur Id: ");
-
-                var tour = _tourService.GetById(id);
-                int available = _tourService.GetAvailableSeats(id);
+                var tour = AskTour();
+                int available = _tourService.GetAvailableSeats(tour.Id);
 
                 Console.WriteLine($"Tur: {tour.Name}");
                 Console.WriteLine($"Tutum: {tour.Capacity}");
@@ -178,8 +176,8 @@ namespace TourApp.Tour.Controllers
             {
                 OutputHelper.Title("Turu yenilə");
 
-                int id = InputHelper.ReadInt("Tur Id: ");
-                var tour = _tourService.GetById(id);
+                var tour = AskTour();
+                int id = tour.Id;
 
                 TableHelper.PrintTours(new[] { tour });
                 Console.WriteLine("Dəyişmək istəmədiyiniz sahədə Enter basın.");
@@ -209,8 +207,8 @@ namespace TourApp.Tour.Controllers
             {
                 OutputHelper.Title("Turu sil");
 
-                int id = InputHelper.ReadInt("Tur Id: ");
-                var tour = _tourService.GetById(id);
+                var tour = AskTour();
+                int id = tour.Id;
 
                 TableHelper.PrintTours(new[] { tour });
 
@@ -231,6 +229,25 @@ namespace TourApp.Tour.Controllers
             catch (Exception ex)
             {
                 ErrorHandler.Show(ex);
+            }
+        }
+
+        // Tur tapılana qədər Id soruşur. İstifadəçi x yazsa, CancelledException atılır.
+        private TourEntity AskTour()
+        {
+            while (true)
+            {
+                int id = InputHelper.ReadInt("Tur Id: ");
+
+                try
+                {
+                    return _tourService.GetById(id);
+                }
+                catch (NotFoundException ex)
+                {
+                    OutputHelper.Error(ex.Message);
+                    OutputHelper.Info("Yenidən cəhd edin və ya ləğv etmək üçün x yazın");
+                }
             }
         }
     }

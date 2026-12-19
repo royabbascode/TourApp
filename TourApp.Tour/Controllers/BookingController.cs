@@ -1,4 +1,5 @@
 ﻿using TourApp.Domain.Enums;
+using TourApp.Service.Exceptions;
 using TourApp.Service.Interfaces;
 using TourApp.Service.Validators;
 using TourApp.Tour.Helpers;
@@ -34,7 +35,8 @@ namespace TourApp.Tour.Controllers
 
                 TableHelper.PrintBookableTours(tours);
 
-                int tourId = InputHelper.ReadInt("Tur Id: ");
+                int tourId = InputHelper.ReadInt("Tur Id: ",
+                    value => tours.Any(t => t.Id == value) ? null : "Siyahıda belə tur yoxdur. Siyahıdakı Id-lərdən birini yazın (ləğv üçün x)");
                 string customerName = InputHelper.ReadString("Müştərinin adı və soyadı: ", BookingValidator.ValidateCustomerName);
                 int seatCount = InputHelper.ReadInt("Yer sayı: ", BookingValidator.ValidateSeatCount);
 
@@ -69,10 +71,22 @@ namespace TourApp.Tour.Controllers
             {
                 OutputHelper.Title("Id ilə rezervasiya");
 
-                int id = InputHelper.ReadInt("Rezervasiya Id: ");
+                while (true)
+                {
+                    int id = InputHelper.ReadInt("Rezervasiya Id: ");
 
-                var booking = _bookingService.GetById(id);
-                TableHelper.PrintBookingDetails(booking);
+                    try
+                    {
+                        var booking = _bookingService.GetById(id);
+                        TableHelper.PrintBookingDetails(booking);
+                        break;
+                    }
+                    catch (NotFoundException ex)
+                    {
+                        OutputHelper.Error(ex.Message);
+                        OutputHelper.Info("Yenidən cəhd edin və ya ləğv etmək üçün x yazın");
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -86,10 +100,22 @@ namespace TourApp.Tour.Controllers
             {
                 OutputHelper.Title("Turun rezervasiyaları");
 
-                int tourId = InputHelper.ReadInt("Tur Id: ");
+                while (true)
+                {
+                    int tourId = InputHelper.ReadInt("Tur Id: ");
 
-                var bookings = _bookingService.GetBookingsByTour(tourId);
-                TableHelper.PrintBookings(bookings);
+                    try
+                    {
+                        var bookings = _bookingService.GetBookingsByTour(tourId);
+                        TableHelper.PrintBookings(bookings);
+                        break;
+                    }
+                    catch (NotFoundException ex)
+                    {
+                        OutputHelper.Error(ex.Message);
+                        OutputHelper.Info("Yenidən cəhd edin və ya ləğv etmək üçün x yazın");
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -254,7 +280,8 @@ namespace TourApp.Tour.Controllers
             }
 
             TableHelper.PrintBookings(bookings);
-            return InputHelper.ReadInt("Rezervasiya Id: ");
+            return InputHelper.ReadInt("Rezervasiya Id: ",
+                value => bookings.Any(b => b.Id == value) ? null : "Siyahıda belə rezervasiya yoxdur. Siyahıdakı Id-lərdən birini yazın (ləğv üçün x)");
         }
     }
 }
